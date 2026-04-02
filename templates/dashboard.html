@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Planner Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>📅 Weekly Planner</h1>
+                <div class="header-right">
+                    <span class="welcome-text">Welcome, {{ current_user.username }}!</span>
+                    <button class="btn btn-theme-toggle" id="themeToggle" title="Toggle dark mode">🌙</button>
+                    <a href="{{ url_for('logout') }}" class="btn btn-logout">Logout</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Week Overview -->
+            <div class="week-header">
+                <h2>Your Week</h2>
+                <p class="week-date">{{ week_data[0].date.strftime('%B %d, %Y') }} - {{ week_data[6].date.strftime('%B %d, %Y') }}</p>
+            </div>
+
+            <!-- Days Grid -->
+            <div class="week-grid">
+                {% for day in week_data %}
+                    <div class="day-card" data-date="{{ day.date.strftime('%Y-%m-%d') }}">
+                        <div class="day-header">
+                            <h3>{{ day.day_name }}</h3>
+                            <p class="day-date">{{ day.date.strftime('%m/%d') }}</p>
+                        </div>
+
+                        <div class="tasks-list" id="tasks-{{ day.day_index }}">
+                            {% for task in day.tasks %}
+                                <div class="task-item {% if task.completed %}completed{% endif %} priority-{{ task.priority }} category-{{ task.category }}" data-task-id="{{ task.id }}" data-priority="{{ task.priority }}" data-category="{{ task.category }}">
+                                    <input type="checkbox" class="task-checkbox" {% if task.completed %}checked{% endif %}>
+                                    <div class="priority-badge priority-{{ task.priority }}">{{ task.priority[0].upper() }}</div>
+                                    <div class="task-content">
+                                        <p class="task-title">{{ task.title }}</p>
+                                        <div class="task-meta">
+                                            <span class="category-badge">{{ task.category }}</span>
+                                            {% if task.notes %}<span class="notes-indicator" title="{{ task.notes }}">📝</span>{% endif %}
+                                        </div>
+                                        {% if task.description %}
+                                            <p class="task-description">{{ task.description }}</p>
+                                        {% endif %}
+                                    </div>
+                                    <button class="task-edit" title="Edit task">✎</button>
+                                    <button class="task-delete" title="Delete task">×</button>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="add-task-form">
+                            <input type="text" class="task-input" placeholder="Add a new task..." data-date="{{ day.date.strftime('%Y-%m-%d') }}">
+                            <button class="btn-add-task">+</button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <h2>Edit Task</h2>
+            
+            <form id="editForm">
+                <div class="form-group">
+                    <label for="editTitle">Task Title</label>
+                    <input type="text" id="editTitle" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editDescription">Description</label>
+                    <textarea id="editDescription"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editPriority">Priority</label>
+                        <select id="editPriority">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editCategory">Category</label>
+                        <select id="editCategory">
+                            <option value="personal">Personal</option>
+                            <option value="work">Work</option>
+                            <option value="health">Health</option>
+                            <option value="finance">Finance</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editNotes">Notes</label>
+                    <textarea id="editNotes"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="editTime">Estimated Time (minutes)</label>
+                    <input type="number" id="editTime" min="0" value="0">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <button type="button" class="btn btn-secondary" id="cancelEdit">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
